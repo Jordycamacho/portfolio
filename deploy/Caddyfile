@@ -1,0 +1,11 @@
+# ── Sitio web (frontend React) ────────────────────────────────────────────────
+jordycamacho.dev, www.jordycamacho.dev {
+	encode gzip zstd
+	reverse_proxy web:80
+}
+
+# ── API (portfolio-service) ────────────────────────────────────────────────────
+api.jordycamacho.dev {
+	encode gzip zstd
+	reverse_proxy backend:8080
+}

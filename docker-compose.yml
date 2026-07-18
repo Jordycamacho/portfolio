@@ -1,0 +1,75 @@
+services:
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  db:
+    image: postgres:17-alpine
+    container_name: portfolio-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: ${DB_USERNAME:-portfolio}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-portfolio}
+    volumes:
+      - portfolio_pg:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-portfolio} -d portfolio"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - portfolio-net
+
+  # ── Backend (Spring Boot) ───────────────────────────────────────────────────
+  backend:
+    build: ./backend
+    container_name: portfolio-backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/portfolio
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - portfolio-net
+
+  # ── Frontend (React build servido por nginx) ────────────────────────────────
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: https://api.jordycamacho.dev
+        VITE_SITE_URL: https://jordycamacho.dev
+    container_name: portfolio-web
+    restart: unless-stopped
+    networks:
+      - portfolio-net
+
+  # ── Caddy (reverse proxy + HTTPS automático) ────────────────────────────────
+  caddy:
+    image: caddy:2-alpine
+    container_name: portfolio-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - backend
+    networks:
+      - portfolio-net
+
+volumes:
+  portfolio_pg:
+  caddy_data:
+  caddy_config:
+
+networks:
+  portfolio-net:
+    driver: bridge
