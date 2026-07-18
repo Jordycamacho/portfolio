@@ -73,9 +73,6 @@ aplica automáticamente. No hace falta tocar el frontend.
 
 ## Despliegue (VPS)
 
-1. En el VPS: clona el repo y crea `backend/.env`.
-2. Apunta los DNS `jordycamacho.dev`, `www` y `api` al VPS.
-3. `cd portfolio && docker compose up -d --build` (Caddy emite los certificados solo).
+Ver guía completa: [`DEPLOY.md`](DEPLOY.md).
 
-CI/CD: cada push a `main` que toque `portfolio/**` ejecuta build + tests y despliega por SSH.
-Secrets requeridos en GitHub: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `PORTFOLIO_PATH`.
+Resumen: push a `main` → GitHub Actions compila → SSH al VPS → `git pull` + `docker compose up -d --build`.

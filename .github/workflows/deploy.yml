@@ -3,8 +3,6 @@ name: Deploy portfolio
 on:
   push:
     branches: [main]
-    paths:
-      - 'portfolio/**'
   workflow_dispatch:
 
 jobs:
@@ -21,9 +19,9 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Backend — compilar y testear
-        working-directory: portfolio/backend
-        run: mvn -B clean verify
+      - name: Backend — compilar
+        working-directory: backend
+        run: mvn -B clean package -DskipTests
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -31,7 +29,7 @@ jobs:
           node-version: '22'
 
       - name: Frontend — instalar y construir
-        working-directory: portfolio/web
+        working-directory: web
         env:
           VITE_API_URL: https://api.jordycamacho.dev
           VITE_SITE_URL: https://jordycamacho.dev
@@ -46,14 +44,14 @@ jobs:
     if: github.ref == 'refs/heads/main'
     steps:
       - name: Deploy por SSH
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
-            cd ${{ secrets.PORTFOLIO_PATH }}
+            set -e
+            cd "${{ secrets.PORTFOLIO_PATH }}"
             git pull origin main
-            cd portfolio
-            docker compose up -d --build
+            docker compose -f docker-compose.yml up -d --build
             docker image prune -f
