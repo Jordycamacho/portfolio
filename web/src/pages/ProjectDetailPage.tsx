@@ -8,15 +8,19 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { useI18n } from '@/i18n/I18nProvider'
+import { localizeProjectDetail } from '@/i18n/projectTranslations'
 
 export function ProjectDetailPage() {
+  const { t, locale } = useI18n()
   const { slug } = useParams<{ slug: string }>()
-  const { data: project, isLoading, isError } = useProject(slug)
+  const { data: raw, isLoading, isError } = useProject(slug)
+  const project = raw ? localizeProjectDetail(raw, locale) : undefined
 
   if (isLoading) {
     return (
       <div className="mx-auto w-full max-w-4xl px-5 py-24 text-[var(--color-muted-foreground)]">
-        Cargando proyecto…
+        {t.common.loadingProject}
       </div>
     )
   }
@@ -24,9 +28,9 @@ export function ProjectDetailPage() {
   if (isError || !project) {
     return (
       <div className="mx-auto w-full max-w-4xl px-5 py-24">
-        <h1 className="text-2xl font-bold">Proyecto no encontrado</h1>
+        <h1 className="text-2xl font-bold">{t.common.projectNotFound}</h1>
         <Link to="/proyectos" className="mt-4 inline-block text-[var(--color-primary)]">
-          ← Volver a proyectos
+          ← {t.common.backToProjects}
         </Link>
       </div>
     )
@@ -37,7 +41,7 @@ export function ProjectDetailPage() {
   return (
     <>
       <Seo
-        title={`${project.title} — Caso de estudio`}
+        title={`${project.title} — ${t.common.caseStudy}`}
         description={project.summary ?? project.tagline ?? project.title}
         path={`/proyectos/${project.slug}`}
         image={project.coverImage ?? undefined}
@@ -49,7 +53,7 @@ export function ProjectDetailPage() {
           to="/proyectos"
           className="inline-flex items-center gap-2 text-sm text-[var(--color-muted-foreground)] transition-colors hover:text-[var(--color-foreground)]"
         >
-          <ArrowLeft className="h-4 w-4" /> Proyectos
+          <ArrowLeft className="h-4 w-4" /> {t.nav.projects}
         </Link>
 
         <header className="mt-6">
@@ -68,14 +72,14 @@ export function ProjectDetailPage() {
             {project.demoUrl && (
               <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">
                 <Button>
-                  <ExternalLink className="h-4 w-4" /> Ver en vivo
+                  <ExternalLink className="h-4 w-4" /> {t.common.demo}
                 </Button>
               </a>
             )}
             {project.repoUrl && (
               <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
                 <Button variant="outline">
-                  <GitHubIcon className="h-4 w-4" /> Código
+                  <GitHubIcon className="h-4 w-4" /> {t.common.code}
                 </Button>
               </a>
             )}
@@ -88,12 +92,11 @@ export function ProjectDetailPage() {
           </div>
         )}
 
-        {/* Meta: rol + stack + métricas */}
         <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {project.role && (
             <Card className="p-5">
               <p className="text-xs uppercase tracking-widest text-[var(--color-muted-foreground)]">
-                Mi rol
+                {t.common.myRole}
               </p>
               <p className="mt-1 font-medium">{project.role}</p>
             </Card>
@@ -109,8 +112,8 @@ export function ProjectDetailPage() {
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2">
-          {project.tech.map((t) => (
-            <Badge key={t}>{t}</Badge>
+          {project.tech.map((tech) => (
+            <Badge key={tech}>{tech}</Badge>
           ))}
         </div>
 
@@ -120,16 +123,15 @@ export function ProjectDetailPage() {
           </p>
         )}
 
-        {/* Caso de estudio */}
         {cs && (
           <div className="mt-12 space-y-10">
-            {cs.problem && <CaseBlock title="El problema" text={cs.problem} />}
-            {cs.solution && <CaseBlock title="La solución" text={cs.solution} />}
-            {cs.architecture && <CaseBlock title="Arquitectura" text={cs.architecture} />}
+            {cs.problem && <CaseBlock title={t.common.problem} text={cs.problem} />}
+            {cs.solution && <CaseBlock title={t.common.solution} text={cs.solution} />}
+            {cs.architecture && <CaseBlock title={t.common.architecture} text={cs.architecture} />}
 
             {cs.highlights.length > 0 && (
               <section>
-                <h2 className="mb-5 text-2xl font-bold">Puntos técnicos clave</h2>
+                <h2 className="mb-5 text-2xl font-bold">{t.common.highlights}</h2>
                 <ul className="space-y-3">
                   {cs.highlights.map((h) => (
                     <li key={h} className="flex gap-3">
@@ -143,7 +145,6 @@ export function ProjectDetailPage() {
           </div>
         )}
 
-        {/* Métricas completas */}
         {project.metrics.length > 0 && (
           <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {project.metrics.map((m) => (
@@ -156,9 +157,9 @@ export function ProjectDetailPage() {
         )}
 
         <div className="mt-16 border-t border-[var(--color-border-solid)] pt-10 text-center">
-          <p className="text-lg font-semibold">¿Quieres algo parecido para tu proyecto?</p>
+          <p className="text-lg font-semibold">{t.common.wantSimilar}</p>
           <Link to="/contacto" className="mt-4 inline-block">
-            <Button>Hablemos</Button>
+            <Button>{t.nav.cta}</Button>
           </Link>
         </div>
       </article>

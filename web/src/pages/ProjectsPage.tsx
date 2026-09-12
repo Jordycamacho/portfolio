@@ -5,15 +5,17 @@ import { ProjectCard } from '@/components/ProjectCard'
 import { Section } from '@/components/Section'
 import { Seo } from '@/components/Seo'
 import { Badge } from '@/components/ui/badge'
+import { useI18n } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/utils'
 
 export function ProjectsPage() {
+  const { t } = useI18n()
   const { data: projects, isLoading, isError } = useProjects(false)
   const [activeTech, setActiveTech] = useState<string | null>(null)
 
   const allTech = useMemo(() => {
     const set = new Set<string>()
-    projects?.forEach((p) => p.tech.forEach((t) => set.add(t)))
+    projects?.forEach((p) => p.tech.forEach((tech) => set.add(tech)))
     return Array.from(set).sort()
   }, [projects])
 
@@ -25,30 +27,26 @@ export function ProjectsPage() {
 
   return (
     <>
-      <Seo
-        title="Proyectos — Jordy Camacho"
-        description="Catálogo de proyectos full-stack: backend Java/Spring, apps Android y frontends en React. Casos de estudio con detalle técnico."
-        path="/proyectos"
-      />
+      <Seo title={t.projects.seoTitle} description={t.projects.seoDescription} path="/proyectos" />
       <Section
-        eyebrow="Portafolio"
-        title="Proyectos"
-        description="Una selección de lo que he construido. Filtra por tecnología para encontrar lo que te interesa."
+        eyebrow={t.projects.eyebrow}
+        title={t.projects.title}
+        description={t.projects.description}
       >
         {allTech.length > 0 && (
           <div className="mb-10 flex flex-wrap gap-2">
-            <button onClick={() => setActiveTech(null)}>
+            <button type="button" onClick={() => setActiveTech(null)}>
               <Badge
                 className={cn(
                   'cursor-pointer transition-colors',
                   !activeTech && 'border-[var(--color-primary)] text-[var(--color-foreground)]',
                 )}
               >
-                Todos
+                {t.common.all}
               </Badge>
             </button>
             {allTech.map((tech) => (
-              <button key={tech} onClick={() => setActiveTech(tech)}>
+              <button type="button" key={tech} onClick={() => setActiveTech(tech)}>
                 <Badge
                   className={cn(
                     'cursor-pointer transition-colors',
@@ -63,11 +61,11 @@ export function ProjectsPage() {
           </div>
         )}
 
-        {isLoading && <p className="text-[var(--color-muted-foreground)]">Cargando proyectos…</p>}
+        {isLoading && (
+          <p className="text-[var(--color-muted-foreground)]">{t.common.loadingProjects}</p>
+        )}
         {isError && (
-          <p className="text-[var(--color-muted-foreground)]">
-            No se pudieron cargar los proyectos. Inténtalo de nuevo más tarde.
-          </p>
+          <p className="text-[var(--color-muted-foreground)]">{t.common.projectsError}</p>
         )}
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

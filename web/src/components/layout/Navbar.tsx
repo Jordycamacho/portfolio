@@ -2,18 +2,21 @@ import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 
+import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { useI18n } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/utils'
 
-const links = [
-  { to: '/', label: 'Inicio', end: true },
-  { to: '/proyectos', label: 'Proyectos' },
-  { to: '/sobre-mi', label: 'Sobre mí' },
-  { to: '/servicios', label: 'Servicios' },
-  { to: '/contacto', label: 'Contacto' },
-]
-
 export function Navbar() {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
+
+  const links = [
+    { to: '/', label: t.nav.home, end: true },
+    { to: '/proyectos', label: t.nav.projects },
+    { to: '/sobre-mi', label: t.nav.about },
+    { to: '/servicios', label: t.nav.services },
+    { to: '/contacto', label: t.nav.contact },
+  ]
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--color-border-solid)] bg-[rgba(10,10,15,0.7)] backdrop-blur-xl">
@@ -40,21 +43,21 @@ export function Navbar() {
               {link.label}
             </NavLink>
           ))}
+          <LanguageSwitcher className="ml-2" />
           <Link
             to="/contacto"
             className="ml-2 rounded-[var(--radius-lg)] bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-[var(--color-primary-foreground)] transition-colors hover:bg-[var(--color-primary-hover)]"
           >
-            Hablemos
+            {t.nav.cta}
           </Link>
         </div>
 
-        <button
-          className="md:hidden"
-          onClick={() => setOpen((v) => !v)}
-          aria-label="Abrir menú"
-        >
-          {open ? <X /> : <Menu />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <LanguageSwitcher />
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-label={t.nav.openMenu}>
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
       </nav>
 
       {open && (

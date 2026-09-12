@@ -1,13 +1,7 @@
 import type { ProjectStatus } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
+import { useI18n } from '@/i18n/I18nProvider'
 import { cn } from '@/lib/utils'
-
-const labels: Record<ProjectStatus, string> = {
-  LIVE: 'En producción',
-  BETA: 'Beta',
-  WIP: 'En desarrollo',
-  ARCHIVED: 'Archivado',
-}
 
 const styles: Record<ProjectStatus, string> = {
   LIVE: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
@@ -17,5 +11,6 @@ const styles: Record<ProjectStatus, string> = {
 }
 
 export function StatusBadge({ status }: { status: ProjectStatus }) {
-  return <Badge className={cn(styles[status])}>{labels[status]}</Badge>
+  const { t } = useI18n()
+  return <Badge className={cn(styles[status])}>{t.status[status]}</Badge>
 }
